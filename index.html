@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Inventarios - Papelería y Copyservicios VickyLU</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-brand { font-family: 'Fredoka', sans-serif; }
+        .tab-section { display: none; }
+        .tab-section.active { display: block; }
+        /* Custom scrollbars */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 6px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .badge-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-amber-400 selection:text-slate-900">
+
+    <!-- Header & Navigation -->
+    <header class="bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-white sticky top-0 z-40 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Brand Title -->
+                <div class="flex items-center space-x-3">
+                    <div class="bg-white text-amber-600 p-2.5 rounded-2xl shadow-sm text-xl flex items-center justify-center">
+                        <i class="fa-solid fa-pencil text-2xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold font-brand tracking-wide flex items-center gap-2">
+                            Papelería y Copyservicios VickyLU
+                            <span class="text-[10px] bg-white/20 text-white px-2.5 py-0.5 rounded-full font-sans font-medium uppercase tracking-wider">Sistema IO + MER + EPS</span>
+                        </h1>
+                        <p class="text-xs text-amber-100 hidden sm:block">Control de Inventarios Fácil & Análisis Operativo</p>
+                    </div>
+                </div>
+
+                <!-- Quick Action Buttons -->
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <button onclick="openQuickSaleModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow transition flex items-center gap-1.5 active:scale-95">
+                        <i class="fa-solid fa-bolt text-amber-300"></i>
+                        <span>Venta Rápida ⚡</span>
+                    </button>
+                    <button onclick="openQuickReceiveModal()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow transition flex items-center gap-1.5 active:scale-95">
+                        <i class="fa-solid fa-box-open"></i>
+                        <span class="hidden sm:inline">Recibir Pedido</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Navigation Bar -->
+        <nav class="bg-slate-900 text-slate-300 text-xs sm:text-sm border-t border-white/10 overflow-x-auto">
+            <div class="max-w-7xl mx-auto px-4 flex space-x-1 min-w-max">
+                <button onclick="switchTab('tab-resumen')" id="nav-tab-resumen" class="tab-btn py-3 px-4 font-bold border-b-2 border-amber-400 text-white transition flex items-center gap-2">
+                    <i class="fa-solid fa-chart-pie text-amber-400"></i> 1. Tablero Resumen
+                </button>
+                <button onclick="switchTab('tab-inventario')" id="nav-tab-inventario" class="tab-btn py-3 px-4 font-semibold hover:text-white border-b-2 border-transparent transition flex items-center gap-2">
+                    <i class="fa-solid fa-boxes-stacked text-sky-400"></i> 2. Inventario y Modelo IO
+                </button>
+                <button onclick="switchTab('tab-simulador')" id="nav-tab-simulador" class="tab-btn py-3 px-4 font-semibold hover:text-white border-b-2 border-transparent transition flex items-center gap-2">
+                    <i class="fa-solid fa-chart-line text-emerald-400"></i> 3. Simulador Diente de Sierra
+                </button>
+                <button onclick="switchTab('tab-kardex')" id="nav-tab-kardex" class="tab-btn py-3 px-4 font-semibold hover:text-white border-b-2 border-transparent transition flex items-center gap-2">
+                    <i class="fa-solid fa-clock-rotate-left text-purple-400"></i> 4. Kardex / Historial
+                </button>
+                <button onclick="switchTab('tab-mer')" id="nav-tab-mer" class="tab-btn py-3 px-4 font-semibold hover:text-white border-b-2 border-transparent transition flex items-center gap-2">
+                    <i class="fa-solid fa-diagram-project text-rose-400"></i> 5. Modelo MER (Base de Datos)
+                </button>
+                <button onclick="switchTab('tab-manual')" id="nav-tab-manual" class="tab-btn py-3 px-4 font-semibold hover:text-white border-b-2 border-transparent transition flex items-center gap-2">
+                    <i class="fa-solid fa-book-open text-amber-300"></i> 6. Manual Ilustrado Paso a Paso
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main App Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ================= PESTAÑA 1: TABLERO RESUMEN ================= -->
+        <div id="tab-resumen" class="tab-section active space-y-6">
+            
+            <!-- Welcome Banner -->
+            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-5 rounded-2xl shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border border-slate-800">
+                <div>
+                    <h2 class="text-xl font-extrabold font-brand text-amber-300 flex items-center gap-2">
+                        <i class="fa-solid fa-store"></i> Estado de Inventario — Papelería y Copyservicios VickyLU
+                    </h2>
+                    <p class="text-slate-300 text-xs sm:text-sm mt-1">
+                        Monitoreo rápido de ventas, alertas semáforo 🔴🟡🟢 y reabastecimiento en 1 clic.
+                    </p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="resetDemoData()" class="text-xs bg-white/10 hover:bg-white/20 text-slate-200 px-3 py-2 rounded-xl transition border border-white/20 flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left"></i> Restablecer Datos Demo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Executive KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                
+                <!-- KPI 1: Urgent Alerts -->
+                <div class="bg-white p-5 rounded-2xl border border-rose-100 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Alertas Críticas 🔴</span>
+                        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center font-bold">
+                            <i class="fa-solid fa-bell text-lg animate-bounce"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <h3 id="kpiUrgent" class="text-3xl font-extrabold text-rose-600 font-brand">0</h3>
+                        <p class="text-xs text-slate-500 mt-1">Productos por debajo del nivel ROP</p>
+                    </div>
+                </div>
+
+                <!-- KPI 2: Total Inventory Value -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Valor de Inventario</span>
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold">
+                            <i class="fa-solid fa-sack-dollar text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <h3 id="kpiValue" class="text-2xl font-extrabold text-slate-900">$0.00</h3>
+                        <p class="text-xs text-slate-500 mt-1">Capital inmovilizado en existencia</p>
+                    </div>
+                </div>
+
+                <!-- KPI 3: Star Products -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Productos Estrella ⭐</span>
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center font-bold">
+                            <i class="fa-solid fa-star text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <h3 id="kpiStars" class="text-3xl font-extrabold text-amber-600 font-brand">0</h3>
+                        <p class="text-xs text-slate-500 mt-1">Artículos Clase A (valor de consumo anual)</p>
+                    </div>
+                </div>
+
+                <!-- KPI 4: Total Kardex Movements -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Movimientos Kardex</span>
+                        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold">
+                            <i class="fa-solid fa-receipt text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <h3 id="kpiMovements" class="text-3xl font-extrabold text-indigo-600 font-brand">0</h3>
+                        <p class="text-xs text-slate-500 mt-1">Ventas y compras registradas</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Urgent Action Grid (1-Click Reorder) -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                    <div>
+                        <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+                            <i class="fa-solid fa-triangle-exclamation text-rose-500"></i> Productos con Stock Menor al Punto de Reorden ($ROP$)
+                        </h3>
+                        <p class="text-xs text-slate-500">Haz clic en "Pedir Lote EOQ" para ingresar las unidades recomendadas con 1 solo clic</p>
+                    </div>
+                    <button onclick="switchTab('tab-inventario')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-xl transition">
+                        Ver Catálogo Completo <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+
+                <div id="urgentAlertsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Dynamic Urgent Cards -->
+                </div>
+            </div>
+
+            <!-- Visual Charts Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2 mb-1">
+                        <i class="fa-solid fa-chart-pie text-amber-500"></i> Distribución del Semáforo
+                    </h3>
+                    <p class="text-xs text-slate-400 mb-4">Estado general de existencias</p>
+                    <div class="h-52 relative flex items-center justify-center">
+                        <canvas id="chartTrafficLight"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2">
+                    <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2 mb-1">
+                        <i class="fa-solid fa-chart-column text-indigo-500"></i> Stock Actual vs. Nivel de Alerta ($ROP$)
+                    </h3>
+                    <p class="text-xs text-slate-400 mb-4">Si la barra azul cae debajo de la barra roja, el sistema marca orden prioritaria</p>
+                    <div class="h-52 relative">
+                        <canvas id="chartStockvsAlert"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= PESTAÑA 2: INVENTARIO Y MODELO IO ================= -->
+        <div id="tab-inventario" class="tab-section space-y-6">
+            
+            <!-- Pedagogical Formulas Banner -->
+            <div class="bg-amber-50 border border-amber-200 p-5 rounded-2xl space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-extrabold text-amber-900 font-brand flex items-center gap-2">
+                        <i class="fa-solid fa-graduation-cap text-amber-600 text-xl"></i> Modelos Matemáticos de Investigación de Operaciones (IO)
+                    </h3>
+                    <span class="text-xs font-bold bg-amber-200 text-amber-900 px-3 py-1 rounded-full">Fórmulas Clave</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-amber-900">
+                    <div class="bg-white p-3.5 rounded-xl border border-amber-200/80 shadow-sm">
+                        <strong class="text-amber-950 block text-sm mb-1">🔴 1. Punto de Reorden ($ROP$) — ¿Cuándo pedir?</strong>
+                        Indica el nivel de stock al cual se debe emitir un pedido antes de agotar la mercancía.
+                        <div class="font-mono bg-amber-100/70 p-2 rounded mt-2 text-slate-900 font-bold">
+                            ROP = (Ventas Diarias 'd' × Días Entrega 'L') + Reserva Emergencia 'SS'
+                        </div>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl border border-amber-200/80 shadow-sm">
+                        <strong class="text-amber-950 block text-sm mb-1">📦 2. Lote Económico ($EOQ / Q^*$) — ¿Cuánto pedir?</strong>
+                        Determina el tamaño de lote que minimiza los costos de transporte ($S$) y almacenamiento ($H$).
+                        <div class="font-mono bg-amber-100/70 p-2 rounded mt-2 text-slate-900 font-bold">
+                            Q* = √[(2 × Demanda Anual 'D' × Costo Flete 'S') / Costo Mantener 'H']
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls and Add Product Bar -->
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                    <div class="relative w-full sm:w-72">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
+                        <input type="text" id="inventorySearch" oninput="renderInventoryTable()" placeholder="Buscar producto, cuaderno, tinta..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                    <select id="inventoryCatFilter" onchange="renderInventoryTable()" class="bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm px-3 py-2 text-slate-700">
+                        <option value="ALL">Todas las Categorías</option>
+                    </select>
+                </div>
+                <button onclick="openProductModal()" class="w-full sm:w-auto bg-amber-600 hover:bg-amber-500 text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-plus"></i> Registrar Producto Nuevo
+                </button>
+            </div>
+
+            <!-- Complete Catalog Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm text-slate-600">
+                        <thead class="bg-slate-900 text-white text-[11px] uppercase tracking-wider font-semibold">
+                            <tr>
+                                <th class="p-3.5 pl-4">Producto Papelero</th>
+                                <th class="p-3.5">Categoría</th>
+                                <th class="p-3.5">Clase ABC</th>
+                                <th class="p-3.5">Stock Actual</th>
+                                <th class="p-3.5">Precio Venta</th>
+                                <th class="p-3.5">Costo Unit.</th>
+                                <th class="p-3.5 text-amber-300 font-bold">Alerta (ROP)</th>
+                                <th class="p-3.5 text-emerald-300 font-bold">Sugerido (EOQ)</th>
+                                <th class="p-3.5">Estado</th>
+                                <th class="p-3.5 text-center pr-4">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTableBody" class="divide-y divide-slate-100">
+                            <!-- Dynamic Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= PESTAÑA 3: SIMULADOR DIENTE DE SIERRA ================= -->
+        <div id="tab-simulador" class="tab-section space-y-6">
+            
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900 font-brand flex items-center gap-2">
+                            <i class="fa-solid fa-chart-line text-emerald-600"></i> Simulador Dinámico "Diente de Sierra"
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                            Simulación visual a 60 días del comportamiento del stock con ventas diarias y reabastecimiento por lote óptimo $EOQ$.
+                        </p>
+                    </div>
+
+                    <!-- Selector for Product Simulation -->
+                    <div class="flex items-center gap-3 w-full md:w-auto">
+                        <label class="text-xs font-bold text-slate-700 whitespace-nowrap">Producto a Simular:</label>
+                        <select id="simProductSelect" onchange="renderSawtoothChart()" class="w-full md:w-64 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm px-3 py-2 text-slate-800 font-bold focus:ring-2 focus:ring-emerald-500">
+                            <!-- Dynamic Options -->
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Simulation Info Cards -->
+                <div id="simMetricsCards" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <!-- Dynamic Metrics -->
+                </div>
+
+                <!-- Main Sawtooth Chart Canvas -->
+                <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 shadow-inner">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-xs font-bold text-slate-300 flex items-center gap-2">
+                            <i class="fa-solid fa-wave-square text-amber-400"></i> Ciclo de Inventarios en el Tiempo (60 Días Operativos)
+                        </span>
+                        <div class="flex items-center gap-4 text-[11px] text-slate-400">
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> Nivel de Stock</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Alerta ROP</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span> Reserva Emergencia (SS)</span>
+                        </div>
+                    </div>
+                    <div class="h-80 relative">
+                        <canvas id="chartSawtooth"></canvas>
+                    </div>
+                </div>
+
+                <!-- Step-by-Step Sawtooth Explanation -->
+                <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-2xl text-xs text-emerald-950 space-y-2">
+                    <h4 class="font-extrabold text-emerald-900 text-sm flex items-center gap-1.5">
+                        <i class="fa-solid fa-lightbulb text-amber-500"></i> ¿Cómo interpretar la Curva Diente de Sierra?
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-1">
+                        <div class="bg-white p-3 rounded-xl border border-emerald-200">
+                            <span class="font-extrabold text-emerald-700 block text-xs">1. Agotamiento Diario</span>
+                            La línea verde baja gradualmente conforme los clientes compran el útil escolar día a día.
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-emerald-200">
+                            <span class="font-extrabold text-rose-700 block text-xs">2. Disparo de Orden (ROP)</span>
+                            Al tocar la línea roja ($ROP$), se emite inmediatamente la orden de compra al distribuidor.
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-emerald-200">
+                            <span class="font-extrabold text-blue-700 block text-xs">3. Tiempo de Espera ($L$)</span>
+                            Pasan los días del despacho. La reserva azul ($SS$) garantiza no tener desabastecimiento.
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-emerald-200">
+                            <span class="font-extrabold text-emerald-800 block text-xs">4. Reabastecimiento ($+EOQ$)</span>
+                            ¡Llega el pedido! El stock salta verticalmente $+EOQ$ unidades reiniciando el ciclo perfecto.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= PESTAÑA 4: KARDEX / HISTORIAL ================= -->
+        <div id="tab-kardex" class="tab-section space-y-6">
+            
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-900 font-brand flex items-center gap-2">
+                        <i class="fa-solid fa-clock-rotate-left text-purple-600"></i> Kardex de Movimientos Transaccionales
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Historial transparente de ventas, compras y ajustes de almacén con saldo en tiempo real</p>
+                </div>
+                <div class="flex gap-2 w-full sm:w-auto">
+                    <button onclick="openQuickSaleModal()" class="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-cart-shopping"></i> + Venta Rápida
+                    </button>
+                    <button onclick="openQuickReceiveModal()" class="flex-1 sm:flex-none bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-box-open"></i> + Entrada Compra
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kardex Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm text-slate-600">
+                        <thead class="bg-slate-900 text-white text-[11px] uppercase tracking-wider font-semibold">
+                            <tr>
+                                <th class="p-3.5 pl-4">Fecha y Hora</th>
+                                <th class="p-3.5">Producto</th>
+                                <th class="p-3.5">Tipo Movimiento</th>
+                                <th class="p-3.5">Cantidad</th>
+                                <th class="p-3.5">Stock Resultante</th>
+                                <th class="p-3.5 pr-4">Observaciones / Notas</th>
+                            </tr>
+                        </thead>
+                        <tbody id="kardexTableBody" class="divide-y divide-slate-100">
+                            <!-- Dynamic Kardex Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= PESTAÑA 5: MODELO MER (BASE DE DATOS) ================= -->
+        <div id="tab-mer" class="tab-section space-y-6">
+            
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                        <span class="bg-rose-100 text-rose-800 font-bold text-xs px-3 py-1 rounded-full uppercase">Arquitectura Relacional</span>
+                        <h2 class="text-2xl font-extrabold text-slate-900 font-brand mt-1">Modelo Entidad-Relación (MER)</h2>
+                    </div>
+                    <span class="text-xs bg-slate-100 text-slate-600 font-mono px-3 py-1 rounded-lg">DBMS: MySQL / Firestore Relacional</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    Estructura lógica de las 5 entidades que garantizan la integridad referencial de los productos, movimientos y órdenes. Haz clic en las tarjetas de entidad para filtrar su diccionario de datos.
+                </p>
+
+                <!-- Interactive Visual ER Diagram -->
+                <div class="bg-slate-900 p-6 rounded-2xl text-white space-y-6 overflow-x-auto">
+                    <div class="flex justify-between items-center min-w-[700px]">
+                        <span class="text-xs font-bold text-amber-400 uppercase tracking-widest"><i class="fa-solid fa-diagram-project"></i> Diagrama de Nodos y Relaciones</span>
+                        <span class="text-[11px] text-slate-400">🔑 PK = Llave Primaria | 🔗 FK = Llave Foránea</span>
+                    </div>
+
+                    <!-- Entity Cards Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 min-w-[700px]">
+                        
+                        <!-- Entity 1: CATEGORIA -->
+                        <div onclick="highlightEntity('CATEGORIA')" class="bg-slate-800 hover:bg-slate-700/80 border-2 border-indigo-500 p-4 rounded-xl cursor-pointer transition shadow-lg group">
+                            <div class="flex justify-between items-center mb-2 pb-2 border-b border-slate-700">
+                                <h4 class="font-extrabold text-indigo-300 text-sm group-hover:text-indigo-200">CATEGORIA</h4>
+                                <span class="text-[10px] bg-indigo-500/30 text-indigo-200 px-2 py-0.5 rounded">Clasificación</span>
+                            </div>
+                            <ul class="text-xs font-mono space-y-1 text-slate-300">
+                                <li class="text-amber-300">🔑 id_categoria (PK)</li>
+                                <li>nombre_categoria</li>
+                                <li>descripcion</li>
+                            </ul>
+                            <div class="mt-3 text-[10px] text-slate-400 font-sans italic border-t border-slate-700/50 pt-2">
+                                1 Categoría ➔ Múltiples Productos (1:N)
+                            </div>
+                        </div>
+
+                        <!-- Entity 2: PRODUCTO -->
+                        <div onclick="highlightEntity('PRODUCTO')" class="bg-slate-800 hover:bg-slate-700/80 border-2 border-amber-500 p-4 rounded-xl cursor-pointer transition shadow-lg group">
+                            <div class="flex justify-between items-center mb-2 pb-2 border-b border-slate-700">
+                                <h4 class="font-extrabold text-amber-300 text-sm group-hover:text-amber-200">PRODUCTO</h4>
+                                <span class="text-[10px] bg-amber-500/30 text-amber-200 px-2 py-0.5 rounded">Entidad Núcleo</span>
+                            </div>
+                            <ul class="text-xs font-mono space-y-1 text-slate-300">
+                                <li class="text-amber-300">🔑 id_producto (PK)</li>
+                                <li class="text-sky-300">🔗 id_categoria (FK)</li>
+                                <li class="text-sky-300">🔗 id_proveedor (FK)</li>
+                                <li>nombre, precio_venta, costo</li>
+                                <li>stock_actual, demanda_diaria</li>
+                                <li class="text-emerald-300">eoq_calculado, rop_calculado</li>
+                            </ul>
+                            <div class="mt-3 text-[10px] text-slate-400 font-sans italic border-t border-slate-700/50 pt-2">
+                                Contiene variables de optimización IO
+                            </div>
+                        </div>
+
+                        <!-- Entity 3: PROVEEDOR -->
+                        <div onclick="highlightEntity('PROVEEDOR')" class="bg-slate-800 hover:bg-slate-700/80 border-2 border-emerald-500 p-4 rounded-xl cursor-pointer transition shadow-lg group">
+                            <div class="flex justify-between items-center mb-2 pb-2 border-b border-slate-700">
+                                <h4 class="font-extrabold text-emerald-300 text-sm group-hover:text-emerald-200">PROVEEDOR</h4>
+                                <span class="text-[10px] bg-emerald-500/30 text-emerald-200 px-2 py-0.5 rounded">Suministrador</span>
+                            </div>
+                            <ul class="text-xs font-mono space-y-1 text-slate-300">
+                                <li class="text-amber-300">🔑 id_proveedor (PK)</li>
+                                <li>razon_social</li>
+                                <li>telefono, email</li>
+                                <li>lead_time_dias ($L$)</li>
+                            </ul>
+                            <div class="mt-3 text-[10px] text-slate-400 font-sans italic border-t border-slate-700/50 pt-2">
+                                1 Proveedor ➔ Múltiples Productos (1:N)
+                            </div>
+                        </div>
+
+                        <!-- Entity 4: MOVIMIENTO -->
+                        <div onclick="highlightEntity('MOVIMIENTO')" class="bg-slate-800 hover:bg-slate-700/80 border-2 border-purple-500 p-4 rounded-xl cursor-pointer transition shadow-lg group md:col-span-1">
+                            <div class="flex justify-between items-center mb-2 pb-2 border-b border-slate-700">
+                                <h4 class="font-extrabold text-purple-300 text-sm group-hover:text-purple-200">MOVIMIENTO (Kardex)</h4>
+                                <span class="text-[10px] bg-purple-500/30 text-purple-200 px-2 py-0.5 rounded">Auditoría</span>
+                            </div>
+                            <ul class="text-xs font-mono space-y-1 text-slate-300">
+                                <li class="text-amber-300">🔑 id_movimiento (PK)</li>
+                                <li class="text-sky-300">🔗 id_producto (FK)</li>
+                                <li>tipo (VENTA/RECEPCION)</li>
+                                <li>cantidad, stock_resultante</li>
+                                <li>fecha_hora</li>
+                            </ul>
+                            <div class="mt-3 text-[10px] text-slate-400 font-sans italic border-t border-slate-700/50 pt-2">
+                                Registro histórico de existencias
+                            </div>
+                        </div>
+
+                        <!-- Entity 5: ORDEN_COMPRA -->
+                        <div onclick="highlightEntity('ORDEN_COMPRA')" class="bg-slate-800 hover:bg-slate-700/80 border-2 border-rose-500 p-4 rounded-xl cursor-pointer transition shadow-lg group md:col-span-2">
+                            <div class="flex justify-between items-center mb-2 pb-2 border-b border-slate-700">
+                                <h4 class="font-extrabold text-rose-300 text-sm group-hover:text-rose-200">ORDEN_COMPRA</h4>
+                                <span class="text-[10px] bg-rose-500/30 text-rose-200 px-2 py-0.5 rounded">Reabastecimiento</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono text-slate-300">
+                                <ul>
+                                    <li class="text-amber-300">🔑 id_orden (PK)</li>
+                                    <li class="text-sky-300">🔗 id_proveedor (FK)</li>
+                                    <li class="text-sky-300">🔗 id_producto (FK)</li>
+                                </ul>
+                                <ul>
+                                    <li>cantidad_solicitada ($EOQ$)</li>
+                                    <li>costo_total_orden</li>
+                                    <li>estado (SUGERIDA/RECIBIDA)</li>
+                                </ul>
+                            </div>
+                            <div class="mt-3 text-[10px] text-slate-400 font-sans italic border-t border-slate-700/50 pt-2">
+                                Generada automáticamente cuando Stock $\le ROP$
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Dictionary Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 bg-slate-900 text-white font-bold text-xs sm:text-sm flex justify-between items-center">
+                    <span class="flex items-center gap-2"><i class="fa-solid fa-book text-amber-400"></i> Diccionario de Datos Completo</span>
+                    <span id="selectedEntityBadge" class="text-xs bg-amber-500 text-slate-950 font-extrabold px-2.5 py-0.5 rounded-full">Mostrando Todo</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm text-slate-600">
+                        <thead class="bg-slate-100 text-slate-700 text-[11px] font-semibold uppercase">
+                            <tr>
+                                <th class="p-3.5 pl-4">Entidad</th>
+                                <th class="p-3.5">Campo</th>
+                                <th class="p-3.5">Tipo Dato</th>
+                                <th class="p-3.5">Restricción</th>
+                                <th class="p-3.5">Descripción Operativa</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataDictionaryBody" class="divide-y divide-slate-100">
+                            <!-- Dynamic Data Dictionary Rows -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= PESTAÑA 6: MANUAL ILUSTRADO PASO A PASO ================= -->
+        <div id="tab-manual" class="tab-section space-y-6">
+            
+            <!-- Manual Header -->
+            <div class="bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 text-white p-6 rounded-2xl shadow-sm space-y-2">
+                <span class="bg-white/20 text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Guía Visual de Operación</span>
+                <h2 class="text-2xl font-extrabold font-brand flex items-center gap-2">
+                    <i class="fa-solid fa-book-open"></i> Manual Ilustrado Paso a Paso
+                </h2>
+                <p class="text-xs sm:text-sm text-amber-100 leading-relaxed">
+                    Aprende cómo opera el sistema de la papelería paso a paso, desde cómo hacer una venta rápida hasta cómo la matemática de Investigación de Operaciones calcula tus pedidos sin gastar de más.
+                </p>
+            </div>
+
+            <!-- System Architecture Diagram (Entradas - Procesos - Salidas EPS) -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <h3 class="text-base font-extrabold text-slate-900 font-brand flex items-center gap-2">
+                    <i class="fa-solid fa-diagram-next text-amber-500"></i> 1. Arquitectura Sistémica: Entradas, Procesos y Salidas (EPS)
+                </h3>
+                <p class="text-xs text-slate-600">
+                    Así es como la información fluye desde que registras un lápiz o una cuaderno hasta que el sistema te recomienda la compra ideal:
+                </p>
+
+                <!-- Vector SVG Diagram EPS -->
+                <div class="bg-slate-900 p-6 rounded-2xl text-white overflow-x-auto">
+                    <svg viewBox="0 0 900 280" class="w-full min-w-[700px] h-auto">
+                        <!-- Background Grid Lines -->
+                        <defs>
+                            <linearGradient id="gradEntrada" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#3b82f6" />
+                                <stop offset="100%" stop-color="#1d4ed8" />
+                            </linearGradient>
+                            <linearGradient id="gradProceso" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#f59e0b" />
+                                <stop offset="100%" stop-color="#d97706" />
+                            </linearGradient>
+                            <linearGradient id="gradSalida" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#10b981" />
+                                <stop offset="100%" stop-color="#047857" />
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Box 1: ENTRADAS -->
+                        <rect x="20" y="30" width="250" height="220" rx="16" fill="url(#gradEntrada)" opacity="0.9" />
+                        <text x="145" y="65" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="16" font-family="Inter">ENTRADAS (Inputs)</text>
+                        <text x="145" y="85" text-anchor="middle" fill="#93c5fd" font-size="11" font-family="Inter">Datos de la Papelería</text>
+                        <line x1="40" y1="98" x2="250" y2="98" stroke="#ffffff" stroke-opacity="0.3" stroke-dasharray="4" />
+                        <text x="40" y="125" fill="#ffffff" font-size="12" font-family="Inter">• Registro de Productos (SKU)</text>
+                        <text x="40" y="150" fill="#ffffff" font-size="12" font-family="Inter">• Demanda Diaria ($d$)</text>
+                        <text x="40" y="175" fill="#ffffff" font-size="12" font-family="Inter">• Tiempo de Entrega ($L$)</text>
+                        <text x="40" y="200" fill="#ffffff" font-size="12" font-family="Inter">• Costo de Pedido ($S$) y Flete</text>
+                        <text x="40" y="225" fill="#ffffff" font-size="12" font-family="Inter">• Ventas y Entradas en Kardex</text>
+
+                        <!-- Arrow 1 -->
+                        <path d="M 285 140 L 315 140" stroke="#f59e0b" stroke-width="4" marker-end="url(#arrow)" />
+                        <polygon points="315,133 330,140 315,147" fill="#f59e0b" />
+
+                        <!-- Box 2: PROCESOS -->
+                        <rect x="330" y="30" width="250" height="220" rx="16" fill="url(#gradProceso)" opacity="0.9" />
+                        <text x="455" y="65" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="16" font-family="Inter">PROCESOS (Modelos IO)</text>
+                        <text x="455" y="85" text-anchor="middle" fill="#fde68a" font-size="11" font-family="Inter">Algoritmos de Optimización</text>
+                        <line x1="350" y1="98" x2="560" y2="98" stroke="#ffffff" stroke-opacity="0.3" stroke-dasharray="4" />
+                        <text x="350" y="125" fill="#ffffff" font-size="12" font-family="Inter">• $EOQ = \sqrt{2DS/H}$ (Lote Óptimo)</text>
+                        <text x="350" y="150" fill="#ffffff" font-size="12" font-family="Inter">• $ROP = (d \cdot L) + SS$ (Alerta)</text>
+                        <text x="350" y="175" fill="#ffffff" font-size="12" font-family="Inter">• Pareto ABC (Clase A, B, C)</text>
+                        <text x="350" y="200" fill="#ffffff" font-size="12" font-family="Inter">• Simulación Diente de Sierra</text>
+                        <text x="350" y="225" fill="#ffffff" font-size="12" font-family="Inter">• Validación Relacional MER</text>
+
+                        <!-- Arrow 2 -->
+                        <path d="M 595 140 L 625 140" stroke="#10b981" stroke-width="4" />
+                        <polygon points="625,133 640,140 625,147" fill="#10b981" />
+
+                        <!-- Box 3: SALIDAS -->
+                        <rect x="640" y="30" width="240" height="220" rx="16" fill="url(#gradSalida)" opacity="0.9" />
+                        <text x="760" y="65" text-anchor="middle" fill="#ffffff" font-weight="bold" font-size="16" font-family="Inter">SALIDAS (Outputs)</text>
+                        <text x="760" y="85" text-anchor="middle" fill="#a7f3d0" font-size="11" font-family="Inter">Toma de Decisiones</text>
+                        <line x1="660" y1="98" x2="860" y2="98" stroke="#ffffff" stroke-opacity="0.3" stroke-dasharray="4" />
+                        <text x="660" y="125" fill="#ffffff" font-size="12" font-family="Inter">• Alertas Semáforo 🔴🟡🟢</text>
+                        <text x="660" y="150" fill="#ffffff" font-size="12" font-family="Inter">• Órdenes Sugeridas en 1 Clic</text>
+                        <text x="660" y="175" fill="#ffffff" font-size="12" font-family="Inter">• Gráfica Interactiva 60 Días</text>
+                        <text x="660" y="200" fill="#ffffff" font-size="12" font-family="Inter">• Reportes Kardex & KPIs</text>
+                        <text x="660" y="225" fill="#ffffff" font-size="12" font-family="Inter">• Valor Monetario Inventario</text>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Visual Cards Steps Guide -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Step 1 Card -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-amber-500 text-white font-extrabold text-base flex items-center justify-center font-brand">1</span>
+                        <h4 class="font-extrabold text-slate-900 text-base">Entender los Semáforos de Alerta</h4>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        El sistema clasifica el estado de existencias de cada cuaderno o lápiz automáticamente:
+                    </p>
+                    <ul class="text-xs space-y-2 pt-1">
+                        <li class="flex items-center gap-2 p-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-900">
+                            <span class="text-lg">🔴</span>
+                            <div>
+                                <strong>¡Pedir URGENTE! (Stock $\le ROP$):</strong> El producto llegó al límite de riesgo. Debes presionar "Pedir Lote Sugerido".
+                            </div>
+                        </li>
+                        <li class="flex items-center gap-2 p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+                            <span class="text-lg">🟡</span>
+                            <div>
+                                <strong>Stock Bajo:</strong> El producto está próximo a tocar el nivel de alerta.
+                            </div>
+                        </li>
+                        <li class="flex items-center gap-2 p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+                            <span class="text-lg">🟢</span>
+                            <div>
+                                <strong>Suficiente:</strong> Existencias óptimas en tienda.
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Step 2 Card -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-emerald-500 text-white font-extrabold text-base flex items-center justify-center font-brand">2</span>
+                        <h4 class="font-extrabold text-slate-900 text-base">Cómo Hacer una Venta Rápida ⚡</h4>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Cuando un cliente compra productos en el mostrador:
+                    </p>
+                    <ol class="text-xs space-y-2 list-decimal list-inside text-slate-700 font-medium">
+                        <li class="bg-slate-50 p-2 rounded-lg">Haz clic en el botón verde superior <strong>"Venta Rápida ⚡"</strong>.</li>
+                        <li class="bg-slate-50 p-2 rounded-lg">Selecciona el útil (ej. *Resma Papel Carta*).</li>
+                        <li class="bg-slate-50 p-2 rounded-lg">Escribe la cantidad vendida y presiona <strong>"Descontar del Inventario"</strong>.</li>
+                        <li class="bg-slate-50 p-2 rounded-lg text-emerald-700 font-bold">¡Listo! El stock se descontará y se guardará la transacción en el Kardex.</li>
+                    </ol>
+                </div>
+
+                <!-- Step 3 Card -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-blue-500 text-white font-extrabold text-base flex items-center justify-center font-brand">3</span>
+                        <h4 class="font-extrabold text-slate-900 text-base">Reabastecer en 1 Clic con el Lote Optimo $EOQ$</h4>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Cuando un producto se pone en rojo 🔴:
+                    </p>
+                    <div class="bg-blue-50 p-3.5 rounded-xl border border-blue-200 text-xs text-blue-950 space-y-2">
+                        <p>No necesitas adivinar cuántos pedir. El sistema calcula la cantidad perfecta ($EOQ$) para que no pagues fletes innecesarios ni satures el almacén.</p>
+                        <button onclick="switchTab('tab-resumen')" class="bg-blue-600 text-white font-bold px-3 py-1.5 rounded-lg hover:bg-blue-700 transition">
+                            Probar en el Tablero Resumen <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 4 Card -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-center gap-3">
+                        <span class="w-9 h-9 rounded-xl bg-purple-500 text-white font-extrabold text-base flex items-center justify-center font-brand">4</span>
+                        <h4 class="font-extrabold text-slate-900 text-base">La Explicación Fácil del EOQ</h4>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        ¿Por qué el modelo matemático $EOQ$ sugiere una cantidad específica?
+                    </p>
+                    <div class="grid grid-cols-2 gap-2 text-[11px]">
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                            <strong class="text-rose-600 block mb-1">🚚 Si pides muy poquito:</strong>
+                            Haces muchos pedidos al año y gastas mucho dinero en fletes ($S$).
+                        </div>
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                            <strong class="text-amber-600 block mb-1">🏢 Si pides demasiado:</strong>
+                            Llenas la bodega y gastas mucho dinero en almacenamiento ($H$).
+                        </div>
+                    </div>
+                    <p class="text-xs font-bold text-emerald-700 bg-emerald-50 p-2 rounded-lg text-center">
+                        🎯 El EOQ es exactamente el punto medio perfecto donde la suma de ambos costos es MÍNIMA.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-auto text-xs text-slate-500 text-center">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <div>
+                <strong>Papelería y Copyservicios VickyLU</strong> — Sistema de Inventarios con Modelo IO, MER & EPS
+            </div>
+            <div>
+                Desarrollado para la materia de Investigación de Operaciones
+            </div>
+        </div>
+    </footer>
+
+    <!-- ================= ACTION MODALS ================= -->
+
+    <!-- Modal Quick Sale -->
+    <div id="quickSaleModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full border border-slate-200 overflow-hidden">
+            <div class="p-5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white flex justify-between items-center">
+                <h3 class="font-extrabold text-base flex items-center gap-2 font-brand">
+                    <i class="fa-solid fa-cart-shopping"></i> Registrar Venta Rápida ⚡
+                </h3>
+                <button onclick="closeQuickSaleModal()" class="text-emerald-100 hover:text-white text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="handleQuickSale(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Producto Vendido:</label>
+                    <select id="saleProductId" required class="w-full bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm px-3 py-2.5 font-medium text-slate-800">
+                        <!-- Dynamic Options -->
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Cantidad Vendida (unidades):</label>
+                    <input type="number" min="1" id="saleQty" required value="1" class="w-full bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm px-3 py-2.5 font-extrabold text-emerald-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nota (Opcional):</label>
+                    <input type="text" id="saleNote" placeholder="Ej. Cliente escolar mostrador" class="w-full bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm px-3 py-2">
+                </div>
+                <div class="flex justify-end space-x-3 pt-2">
+                    <button type="button" onclick="closeQuickSaleModal()" class="px-4 py-2 border border-slate-300 rounded-xl text-slate-600 text-xs font-bold hover:bg-slate-50">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold shadow-md">
+                        <i class="fa-solid fa-check mr-1"></i> Descontar del Inventario
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Quick Receive -->
+    <div id="quickReceiveModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full border border-slate-200 overflow-hidden">
+            <div class="p-5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex justify-between items-center">
+                <h3 class="font-extrabold text-base flex items-center gap-2 font-brand">
+                    <i class="fa-solid fa-box-open"></i> Recibir Mercancía (Entrada Compra)
+                </h3>
+                <button onclick="closeQuickReceiveModal()" class="text-blue-100 hover:text-white text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="handleQuickReceive(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Producto Recibido:</label>
+                    <select id="receiveProductId" required class="w-full bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm px-3 py-2.5 font-medium text-slate-800">
+                        <!-- Dynamic Options -->
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Cantidad Recibida:</label>
+                    <input type="number" min="1" id="receiveQty" required value="10" class="w-full bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm px-3 py-2.5 font-extrabold text-blue-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nota / Factura Proveedor:</label>
+                    <input type="text" id="receiveNote" placeholder="Ej. Factura #804 Distribuidora Papelera" class="w-full bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm px-3 py-2">
+                </div>
+                <div class="flex justify-end space-x-3 pt-2">
+                    <button type="button" onclick="closeQuickReceiveModal()" class="px-4 py-2 border border-slate-300 rounded-xl text-slate-600 text-xs font-bold hover:bg-slate-50">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold shadow-md">
+                        <i class="fa-solid fa-plus mr-1"></i> Sumar al Inventario
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Add/Edit Product -->
+    <div id="productModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden">
+            <div class="p-5 bg-gradient-to-r from-amber-500 to-orange-500 text-white flex justify-between items-center">
+                <h3 id="prodModalTitle" class="font-extrabold text-base flex items-center gap-2 font-brand">
+                    <i class="fa-solid fa-box text-amber-200"></i> Registrar Producto Nuevo
+                </h3>
+                <button onclick="closeProductModal()" class="text-amber-100 hover:text-white text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="handleSaveProduct(event)" class="p-6 space-y-4">
+                <input type="hidden" id="prodId">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nombre del producto *</label>
+                        <input type="text" id="prodName" required placeholder="Ej. Resma Papel Carta 75g" class="w-full bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Categoría *</label>
+                        <input type="text" id="prodCategory" required placeholder="Ej. Hojas y Papeles" class="w-full bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm px-3 py-2">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Stock Actual *</label>
+                        <input type="number" min="0" id="prodStock" required placeholder="15" class="w-full bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Precio Venta ($) *</label>
+                        <input type="number" step="0.01" min="0.01" id="prodPrice" required placeholder="6.50" class="w-full bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm px-3 py-2">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Costo Compra ($) *</label>
+                        <input type="number" step="0.01" min="0.01" id="prodCost" required placeholder="4.00" class="w-full bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm px-3 py-2">
+                    </div>
+                </div>
+
+                <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 space-y-3">
+                    <h4 class="text-xs font-extrabold uppercase text-amber-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-calculator"></i> Parámetros para Fórmulas de IO:
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Ventas diarias promedio ($d$)</label>
+                            <input type="number" step="0.1" min="0.1" id="prodDailySales" required value="8" class="w-full bg-white border border-slate-300 rounded-xl text-xs px-3 py-2">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Días entrega proveedor ($L$)</label>
+                            <input type="number" min="1" id="prodLeadDays" required value="5" class="w-full bg-white border border-slate-300 rounded-xl text-xs px-3 py-2">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-2">
+                    <button type="button" onclick="closeProductModal()" class="px-4 py-2 border border-slate-300 rounded-xl text-slate-600 text-xs font-bold hover:bg-slate-50">Cancelar</button>
+                    <button type="submit" class="px-5 py-2 bg-amber-600 hover:bg-amber-500 text-white rounded-xl text-xs font-bold shadow-md">Guardar Producto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+    <!-- ================= JAVASCRIPT APP LOGIC ================= -->
+    <script>
+        // Initial Stationery Demo Database
+        const INITIAL_PRODUCTS = [
+            {
+                id: 'prod_1',
+                name: 'Resma Papel Carta 75g (500 Hojas)',
+                category: 'Hojas y Papeles',
+                stock: 12,
+                price: 6.50,
+                cost: 4.00,
+                dailySales: 8,
+                leadDays: 5,
+                freightCost: 12.00,
+                storageCost: 0.60,
+                safetyBuffer: 8
+            },
+            {
+                id: 'prod_2',
+                name: 'Cuaderno Universitario 100H Grapado',
+                category: 'Cuadernos y Libretas',
+                stock: 125,
+                price: 3.20,
+                cost: 1.80,
+                dailySales: 20,
+                leadDays: 4,
+                freightCost: 15.00,
+                storageCost: 0.25,
+                safetyBuffer: 30
+            },
+            {
+                id: 'prod_3',
+                name: 'Bolígrafo Gel Azul (Caja x 12)',
+                category: 'Bolígrafos y Lápices',
+                stock: 14,
+                price: 5.50,
+                cost: 3.20,
+                dailySales: 6,
+                leadDays: 3,
+                freightCost: 8.00,
+                storageCost: 0.40,
+                safetyBuffer: 10
+            },
+            {
+                id: 'prod_4',
+                name: 'Lápiz Grafito No. 2 HB (Caja x 12)',
+                category: 'Bolígrafos y Lápices',
+                stock: 8,
+                price: 3.00,
+                cost: 1.50,
+                dailySales: 7,
+                leadDays: 3,
+                freightCost: 6.00,
+                storageCost: 0.20,
+                safetyBuffer: 8
+            },
+            {
+                id: 'prod_5',
+                name: 'Tijera Escolar 5" Punta Roma',
+                category: 'Corte y Manualidades',
+                stock: 35,
+                price: 1.80,
+                cost: 0.90,
+                dailySales: 3,
+                leadDays: 4,
+                freightCost: 7.00,
+                storageCost: 0.15,
+                safetyBuffer: 5
+            },
+            {
+                id: 'prod_6',
+                name: 'Marcador para Pizarra Recargable Negro',
+                category: 'Escritura y Oficina',
+                stock: 65,
+                price: 2.00,
+                cost: 1.10,
+                dailySales: 10,
+                leadDays: 3,
+                freightCost: 8.00,
+                storageCost: 0.18,
+                safetyBuffer: 12
+            },
+            {
+                id: 'prod_7',
+                name: 'Calculadora Científica 240 Funciones',
+                category: 'Tecnología Escolar',
+                stock: 6,
+                price: 22.00,
+                cost: 13.50,
+                dailySales: 1.5,
+                leadDays: 6,
+                freightCost: 18.00,
+                storageCost: 2.00,
+                safetyBuffer: 4
+            },
+            {
+                id: 'prod_8',
+                name: 'Juego de Geometría Plástico Flexible',
+                category: 'Reglas y Geometría',
+                stock: 42,
+                price: 2.50,
+                cost: 1.20,
+                dailySales: 5,
+                leadDays: 4,
+                freightCost: 9.00,
+                storageCost: 0.22,
+                safetyBuffer: 10
+            }
+        ];
+
+        // Data Dictionary Schema Definition for MER Tab
+        const DATA_DICTIONARY = [
+            { entity: 'CATEGORIA', field: 'id_categoria', type: 'INT', restriction: 'PRIMARY KEY, AUTO_INCREMENT', desc: 'Identificador único numérico de la categoría de papelería.' },
+            { entity: 'CATEGORIA', field: 'nombre_categoria', type: 'VARCHAR(50)', restriction: 'NOT NULL', desc: 'Nombre del grupo (ej. Hojas y Papeles, Cuadernos).' },
+            { entity: 'CATEGORIA', field: 'descripcion', type: 'VARCHAR(255)', restriction: 'NULL', desc: 'Detalle conceptual de los artículos incluidos.' },
+
+            { entity: 'PRODUCTO', field: 'id_producto', type: 'VARCHAR(36)', restriction: 'PRIMARY KEY', desc: 'Identificador único (UUID) de cada artículo o SKU.' },
+            { entity: 'PRODUCTO', field: 'id_categoria', type: 'INT', restriction: 'FOREIGN KEY', desc: 'Clave foránea que conecta con la tabla CATEGORIA.' },
+            { entity: 'PRODUCTO', field: 'id_proveedor', type: 'INT', restriction: 'FOREIGN KEY', desc: 'Clave foránea que conecta con el proveedor habitual.' },
+            { entity: 'PRODUCTO', field: 'nombre', type: 'VARCHAR(100)', restriction: 'NOT NULL', desc: 'Nombre comercial del producto en papelería.' },
+            { entity: 'PRODUCTO', field: 'stock_actual', type: 'INT', restriction: 'NOT NULL, >= 0', desc: 'Cantidad física en existencia real en tienda.' },
+            { entity: 'PRODUCTO', field: 'precio_venta', type: 'DECIMAL(10,2)', restriction: 'NOT NULL, > 0', desc: 'Precio al público por unidad ($P$).' },
+            { entity: 'PRODUCTO', field: 'costo_unitario', type: 'DECIMAL(10,2)', restriction: 'NOT NULL, > 0', desc: 'Costo de adquisición al proveedor ($C$).' },
+            { entity: 'PRODUCTO', field: 'demanda_diaria', type: 'DECIMAL(10,2)', restriction: 'NOT NULL', desc: 'Ventas promedio diarias ($d$) para cálculo de IO.' },
+            { entity: 'PRODUCTO', field: 'eoq_calculado', type: 'INT', restriction: 'CALCULATED', desc: 'Lote económico óptimo Q* = √[(2DS)/H].' },
+            { entity: 'PRODUCTO', field: 'rop_calculado', type: 'INT', restriction: 'CALCULATED', desc: 'Punto de Reorden ROP = (d * L) + SS.' },
+
+            { entity: 'PROVEEDOR', field: 'id_proveedor', type: 'INT', restriction: 'PRIMARY KEY, AUTO_INCREMENT', desc: 'Identificador único del proveedor de papelería.' },
+            { entity: 'PROVEEDOR', field: 'razon_social', type: 'VARCHAR(100)', restriction: 'NOT NULL', desc: 'Nombre comercial de la distribuidora mayorista.' },
+            { entity: 'PROVEEDOR', field: 'lead_time_dias', type: 'INT', restriction: 'DEFAULT 5', desc: 'Tiempo estándar de entrega del proveedor en días ($L$).' },
+
+            { entity: 'MOVIMIENTO', field: 'id_movimiento', type: 'BIGINT', restriction: 'PRIMARY KEY, AUTO_INCREMENT', desc: 'Identificador único correlativo del movimiento Kardex.' },
+            { entity: 'MOVIMIENTO', field: 'id_producto', type: 'VARCHAR(36)', restriction: 'FOREIGN KEY', desc: 'Producto implicado en el movimiento de almacén.' },
+            { entity: 'MOVIMIENTO', field: 'tipo', type: 'VARCHAR(15)', restriction: 'ENUM(VENTA, RECEPCION)', desc: 'Indica si es salida por venta o entrada por compra.' },
+            { entity: 'MOVIMIENTO', field: 'cantidad', type: 'INT', restriction: 'NOT NULL, > 0', desc: 'Unidades vendidas o ingresadas al inventario.' },
+            { entity: 'MOVIMIENTO', field: 'stock_resultante', type: 'INT', restriction: 'NOT NULL', desc: 'Balance de existencia física tras completar la transacción.' },
+
+            { entity: 'ORDEN_COMPRA', field: 'id_orden', type: 'VARCHAR(36)', restriction: 'PRIMARY KEY', desc: 'Número de orden de reabastecimiento emitida.' },
+            { entity: 'ORDEN_COMPRA', field: 'id_producto', type: 'VARCHAR(36)', restriction: 'FOREIGN KEY', desc: 'Producto que requirió reorden por estar <= ROP.' },
+            { entity: 'ORDEN_COMPRA', field: 'cantidad_solicitada', type: 'INT', restriction: 'NOT NULL', desc: 'Cantidad óptima pedida correspondiente al EOQ.' }
+        ];
+
+        // Global State Variables
+        let products = [];
+        let movements = [];
+
+        // App Initialization
+        window.onload = function() {
+            loadStoredData();
+            renderAllViews();
+        };
+
+        function loadStoredData() {
+            const savedProds = localStorage.getItem('papeleria_prods_vickylu');
+            const savedMovs = localStorage.getItem('papeleria_movs_vickylu');
+
+            products = savedProds ? JSON.parse(savedProds) : [...INITIAL_PRODUCTS];
+            movements = savedMovs ? JSON.parse(savedMovs) : [
+                {
+                    id: 'mov_1',
+                    productName: 'Resma Papel Carta 75g (500 Hojas)',
+                    type: 'VENTA',
+                    quantity: 4,
+                    stockAfter: 12,
+                    note: 'Venta inicial temporada escolar',
+                    timestamp: new Date().toISOString()
+                }
+            ];
+            saveData();
+        }
+
+        function saveData() {
+            localStorage.setItem('papeleria_prods_vickylu', JSON.stringify(products));
+            localStorage.setItem('papeleria_movs_vickylu', JSON.stringify(movements));
+        }
+
+        function resetDemoData() {
+            products = JSON.parse(JSON.stringify(INITIAL_PRODUCTS));
+            movements = [];
+            saveData();
+            renderAllViews();
+            showToast("Datos de demostración restablecidos", "info");
+        }
+
+        // MATHEMATICAL OR MODEL COMPUTATIONS (EOQ / ROP / PARETO)
+        function computeProductMetrics(p) {
+            const d = parseFloat(p.dailySales) || 1;
+            const D = d * 365;
+            const L = parseInt(p.leadDays) || 4;
+            const S = parseFloat(p.freightCost) || 10;
+            const H = parseFloat(p.storageCost) || 0.5;
+            const SS = parseInt(p.safetyBuffer) || 5;
+
+            // EOQ = sqrt((2 * D * S) / H)
+            const eoq = Math.max(1, Math.round(Math.sqrt((2 * D * S) / H)));
+
+            // ROP = (d * L) + SS
+            const rop = Math.ceil((d * L) + SS);
+
+            // Status light logic
+            let status = 'GREEN';
+            let statusLabel = 'Suficiente 🟢';
+            let statusBadge = 'bg-emerald-100 text-emerald-800 border-emerald-300 font-bold';
+
+            if (p.stock <= rop) {
+                status = 'RED';
+                statusLabel = '¡Pedir URGENTE! 🔴';
+                statusBadge = 'bg-rose-100 text-rose-800 border-rose-300 font-extrabold badge-pulse';
+            } else if (p.stock <= rop * 1.3) {
+                status = 'YELLOW';
+                statusLabel = 'Stock Bajo 🟡';
+                statusBadge = 'bg-amber-100 text-amber-800 border-amber-300 font-bold';
+            }
+
+            const annualValue = D * (parseFloat(p.cost) || 0);
+
+            return { eoq, rop, status, statusLabel, statusBadge, annualValue };
+        }
+
+        // RENDER ALL APPLICATION VIEWS
+        function renderAllViews() {
+            renderDashboardKPIs();
+            renderUrgentAlertsGrid();
+            renderDashboardCharts();
+            renderInventoryTable();
+            renderSawtoothChart();
+            renderKardexTable();
+            renderDataDictionary('ALL');
+            populateProductSelects();
+        }
+
+        // 1. DASHBOARD SUMMARY
+        function renderDashboardKPIs() {
+            let totalVal = 0;
+            let urgentCount = 0;
+
+            products.forEach(p => {
+                totalVal += (p.stock * p.cost);
+                const m = computeProductMetrics(p);
+                if (m.status === 'RED') urgentCount++;
+            });
+
+            document.getElementById('kpiUrgent').textContent = urgentCount;
+            document.getElementById('kpiValue').textContent = `$${totalVal.toLocaleString('es-MX', {minimumFractionDigits: 2})}`;
+            document.getElementById('kpiMovements').textContent = movements.length;
+
+            // Compute Star products (Pareto Zone A)
+            const sorted = [...products].map(p => ({ p, val: computeProductMetrics(p).annualValue })).sort((a,b) => b.val - a.val);
+            const totalSum = sorted.reduce((a, b) => a + b.val, 0) || 1;
+            let cum = 0;
+            let starCount = 0;
+
+            sorted.forEach(x => {
+                const pct = (x.val / totalSum) * 100;
+                cum += pct;
+                if (cum <= 80 || (cum - pct) < 70) starCount++;
+            });
+
+            document.getElementById('kpiStars').textContent = starCount;
+        }
+
+        function renderUrgentAlertsGrid() {
+            const grid = document.getElementById('urgentAlertsGrid');
+            if (!grid) return;
+
+            const urgentProds = products.filter(p => computeProductMetrics(p).status === 'RED');
+
+            if (urgentProds.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-emerald-50 border border-emerald-200 p-4 rounded-2xl text-center text-emerald-800 text-xs sm:text-sm font-bold flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>
+                        ¡Excelente! Ningún producto ha caído por debajo de su punto de reorden.
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = urgentProds.map(p => {
+                const m = computeProductMetrics(p);
+                return `
+                    <div class="bg-rose-50/80 border-2 border-rose-300 p-4 rounded-2xl space-y-3 relative overflow-hidden shadow-sm">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="bg-rose-600 text-white font-extrabold text-[10px] uppercase px-2 py-0.5 rounded-full">¡Pedir Ya!</span>
+                                <h4 class="font-extrabold text-slate-900 text-sm mt-1">${p.name}</h4>
+                            </div>
+                            <span class="text-xs bg-white text-slate-600 font-bold px-2 py-1 rounded-lg border border-slate-200">${p.category}</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 text-xs py-2 border-y border-rose-200">
+                            <div>
+                                <span class="text-slate-500 text-[11px]">Stock Actual:</span>
+                                <div class="font-extrabold text-rose-600 text-sm">${p.stock} u</div>
+                            </div>
+                            <div>
+                                <span class="text-slate-500 text-[11px]">Límite Alerta (ROP):</span>
+                                <div class="font-bold text-slate-800 text-sm">${m.rop} u</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-1">
+                            <div>
+                                <span class="text-[10px] text-slate-500">Lote Sugerido (EOQ):</span>
+                                <div class="font-extrabold text-emerald-700 text-xs">+${m.eoq} u</div>
+                            </div>
+                            <button onclick="quickAutoOrder('${p.id}')" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition shadow-sm flex items-center gap-1.5 active:scale-95">
+                                <i class="fa-solid fa-truck-ramp-box"></i> Pedir ${m.eoq} u
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        let trafficChartInstance = null;
+        let barChartInstance = null;
+
+        function renderDashboardCharts() {
+            const counts = { RED: 0, YELLOW: 0, GREEN: 0 };
+            products.forEach(p => counts[computeProductMetrics(p).status]++);
+
+            // Doughnut Traffic Light Chart
+            const ctx1 = document.getElementById('chartTrafficLight')?.getContext('2d');
+            if (ctx1) {
+                if (trafficChartInstance) trafficChartInstance.destroy();
+                trafficChartInstance = new Chart(ctx1, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['¡Pedir Ya! 🔴', 'Stock Bajo 🟡', 'Suficiente 🟢'],
+                        datasets: [{
+                            data: [counts.RED, counts.YELLOW, counts.GREEN],
+                            backgroundColor: ['#f43f5e', '#f59e0b', '#10b981']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } }
+                    }
+                });
+            }
+
+            // Bar Stock vs ROP Chart
+            const ctx2 = document.getElementById('chartStockvsAlert')?.getContext('2d');
+            if (ctx2) {
+                const labels = products.map(p => p.name.length > 13 ? p.name.substring(0, 13) + '...' : p.name);
+                const stocks = products.map(p => p.stock);
+                const rops = products.map(p => computeProductMetrics(p).rop);
+
+                if (barChartInstance) barChartInstance.destroy();
+                barChartInstance = new Chart(ctx2, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            { label: 'Stock Actual', data: stocks, backgroundColor: '#3b82f6', borderRadius: 6 },
+                            { label: 'Alerta ROP', data: rops, backgroundColor: '#f43f5e', borderRadius: 6 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+            }
+        }
+
+        // 2. INVENTORY & OR MODEL TAB
+        function renderInventoryTable() {
+            const query = (document.getElementById('inventorySearch')?.value || '').toLowerCase();
+            const catFilter = document.getElementById('inventoryCatFilter')?.value || 'ALL';
+            const tbody = document.getElementById('inventoryTableBody');
+            if (!tbody) return;
+
+            // Compute Pareto zone for all items
+            const sortedByVal = [...products].map(p => ({ p, val: computeProductMetrics(p).annualValue })).sort((a,b) => b.val - a.val);
+            const totalSum = sortedByVal.reduce((a, b) => a + b.val, 0) || 1;
+            let cumPct = 0;
+            const zoneMap = {};
+
+            sortedByVal.forEach(x => {
+                const pct = (x.val / totalSum) * 100;
+                cumPct += pct;
+                if (cumPct <= 80 || (cumPct - pct) < 70) zoneMap[x.p.id] = { label: '⭐ Clase A', cls: 'bg-amber-100 text-amber-900 border-amber-300 font-bold' };
+                else if (cumPct <= 95) zoneMap[x.p.id] = { label: '🔹 Clase B', cls: 'bg-sky-100 text-sky-900 border-sky-300' };
+                else zoneMap[x.p.id] = { label: '🔸 Clase C', cls: 'bg-slate-100 text-slate-700 border-slate-300' };
+            });
+
+            const filtered = products.filter(p => {
+                const matchSearch = p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query);
+                const matchCat = catFilter === 'ALL' || p.category === catFilter;
+                return matchSearch && matchCat;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="10" class="text-center py-6 text-slate-400">No se encontraron productos con estos criterios.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(p => {
+                const m = computeProductMetrics(p);
+                const z = zoneMap[p.id] || { label: 'C', cls: 'bg-slate-100' };
+
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="p-3.5 pl-4 font-bold text-slate-800">${p.name}</td>
+                        <td class="p-3.5 text-slate-600">${p.category}</td>
+                        <td class="p-3.5"><span class="px-2 py-0.5 rounded text-[11px] border ${z.cls}">${z.label}</span></td>
+                        <td class="p-3.5 font-bold text-slate-900 font-mono">${p.stock} u</td>
+                        <td class="p-3.5 text-emerald-600 font-bold">$${p.price.toFixed(2)}</td>
+                        <td class="p-3.5 text-slate-600">$${p.cost.toFixed(2)}</td>
+                        <td class="p-3.5 font-bold text-amber-600 font-mono">${m.rop} u</td>
+                        <td class="p-3.5 font-extrabold text-emerald-600 font-mono">${m.eoq} u</td>
+                        <td class="p-3.5"><span class="px-2.5 py-0.5 rounded text-xs border ${m.statusBadge}">${m.statusLabel}</span></td>
+                        <td class="p-3.5 text-center pr-4 space-x-1">
+                            <button onclick="editProduct('${p.id}')" class="p-1.5 text-slate-500 hover:text-amber-600" title="Editar">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <button onclick="deleteProduct('${p.id}')" class="p-1.5 text-slate-500 hover:text-rose-600" title="Eliminar">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // 3. SAWTOOTH SIMULATOR TAB
+        let sawtoothChartInstance = null;
+
+        function renderSawtoothChart() {
+            const select = document.getElementById('simProductSelect');
+            if (!select) return;
+
+            const selectedId = select.value || products[0]?.id;
+            const p = products.find(x => x.id === selectedId) || products[0];
+            if (!p) return;
+
+            const m = computeProductMetrics(p);
+            const d = parseFloat(p.dailySales) || 1;
+            const L = parseInt(p.leadDays) || 4;
+            const SS = parseInt(p.safetyBuffer) || 5;
+            const EOQ = m.eoq;
+            const ROP = m.rop;
+
+            // Render Metrics Cards
+            document.getElementById('simMetricsCards').innerHTML = `
+                <div class="bg-slate-100 p-3 rounded-xl border border-slate-200">
+                    <span class="text-[10px] text-slate-500 uppercase font-bold">Consumo Diario ($d$)</span>
+                    <div class="text-sm font-extrabold text-slate-800">${d} u/día</div>
+                </div>
+                <div class="bg-rose-50 p-3 rounded-xl border border-rose-200">
+                    <span class="text-[10px] text-rose-700 uppercase font-bold">Punto Alerta ($ROP$)</span>
+                    <div class="text-sm font-extrabold text-rose-600">${ROP} u</div>
+                </div>
+                <div class="bg-blue-50 p-3 rounded-xl border border-blue-200">
+                    <span class="text-[10px] text-blue-700 uppercase font-bold">Tiempo Entrega ($L$)</span>
+                    <div class="text-sm font-extrabold text-blue-600">${L} días</div>
+                </div>
+                <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200">
+                    <span class="text-[10px] text-emerald-700 uppercase font-bold">Lote Óptimo ($EOQ$)</span>
+                    <div class="text-sm font-extrabold text-emerald-600">+${EOQ} u</div>
+                </div>
+            `;
+
+            // Generate 60 Days Simulation Data
+            const days = 60;
+            const labels = [];
+            const stockLevelData = [];
+            const ropLineData = [];
+            const ssLineData = [];
+
+            let currentStock = Math.max(p.stock, EOQ);
+            let pendingOrderArrivalDay = -1;
+
+            for (let day = 0; day <= days; day++) {
+                labels.push(`Día ${day}`);
+
+                // Check if pending order arrives today
+                if (day === pendingOrderArrivalDay) {
+                    currentStock += EOQ;
+                    pendingOrderArrivalDay = -1;
+                }
+
+                stockLevelData.push(currentStock);
+                ropLineData.push(ROP);
+                ssLineData.push(SS);
+
+                // Trigger reorder if stock <= ROP and no pending order
+                if (currentStock <= ROP && pendingOrderArrivalDay === -1) {
+                    pendingOrderArrivalDay = day + L;
+                }
+
+                // Daily sales drop
+                currentStock = Math.max(SS, currentStock - d);
+            }
+
+            const ctx = document.getElementById('chartSawtooth')?.getContext('2d');
+            if (ctx) {
+                if (sawtoothChartInstance) sawtoothChartInstance.destroy();
+                sawtoothChartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'Nivel Físico de Stock',
+                                data: stockLevelData,
+                                borderColor: '#10b981',
+                                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                borderWidth: 3,
+                                fill: true,
+                                tension: 0
+                            },
+                            {
+                                label: 'Punto de Reorden (ROP)',
+                                data: ropLineData,
+                                borderColor: '#f43f5e',
+                                borderWidth: 2,
+                                borderDash: [6, 4],
+                                pointRadius: 0
+                            },
+                            {
+                                label: 'Stock de Seguridad (SS)',
+                                data: ssLineData,
+                                borderColor: '#6366f1',
+                                borderWidth: 2,
+                                borderDash: [3, 3],
+                                pointRadius: 0
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' } },
+                            x: { grid: { color: 'rgba(255,255,255,0.05)' } }
+                        },
+                        plugins: {
+                            legend: { labels: { color: '#e2e8f0' } }
+                        }
+                    }
+                });
+            }
+        }
+
+        // 4. KARDEX TAB
+        function renderKardexTable() {
+            const tbody = document.getElementById('kardexTableBody');
+            if (!tbody) return;
+
+            if (movements.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-slate-400">Sin movimientos registrados.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = movements.map(m => {
+                const isSale = m.type === 'VENTA';
+                const date = new Date(m.timestamp).toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="p-3.5 pl-4 font-mono text-slate-500 text-xs">${date}</td>
+                        <td class="p-3.5 font-bold text-slate-800">${m.productName}</td>
+                        <td class="p-3.5">
+                            <span class="px-2.5 py-0.5 rounded text-xs font-bold ${isSale ? 'bg-rose-100 text-rose-800' : 'bg-blue-100 text-blue-800'}">
+                                ${isSale ? '🛒 VENTA' : '📦 RECEPCIÓN'}
+                            </span>
+                        </td>
+                        <td class="p-3.5 font-bold font-mono ${isSale ? 'text-rose-600' : 'text-blue-600'}">${isSale ? '-' : '+'}${m.quantity} u</td>
+                        <td class="p-3.5 font-bold font-mono text-slate-800">${m.stockAfter} u</td>
+                        <td class="p-3.5 text-xs text-slate-500 pr-4">${m.note || '-'}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // 5. MER DATA DICTIONARY TAB
+        function renderDataDictionary(selectedEntity = 'ALL') {
+            const tbody = document.getElementById('dataDictionaryBody');
+            if (!tbody) return;
+
+            const badge = document.getElementById('selectedEntityBadge');
+            if (badge) badge.textContent = selectedEntity === 'ALL' ? 'Mostrando Todo' : `Entidad: ${selectedEntity}`;
+
+            const filtered = selectedEntity === 'ALL' 
+                ? DATA_DICTIONARY 
+                : DATA_DICTIONARY.filter(x => x.entity === selectedEntity);
+
+            tbody.innerHTML = filtered.map(row => {
+                let badgeCls = 'bg-slate-100 text-slate-700';
+                if (row.restriction.includes('PRIMARY KEY')) badgeCls = 'bg-amber-100 text-amber-900 font-extrabold border border-amber-300';
+                else if (row.restriction.includes('FOREIGN KEY')) badgeCls = 'bg-sky-100 text-sky-900 font-bold border border-sky-300';
+                else if (row.restriction.includes('CALCULATED')) badgeCls = 'bg-emerald-100 text-emerald-900 font-bold border border-emerald-300';
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="p-3.5 pl-4 font-bold text-indigo-700">${row.entity}</td>
+                        <td class="p-3.5 font-mono text-slate-800 font-bold">${row.field}</td>
+                        <td class="p-3.5 font-mono text-xs text-slate-600">${row.type}</td>
+                        <td class="p-3.5"><span class="px-2 py-0.5 rounded text-[11px] ${badgeCls}">${row.restriction}</span></td>
+                        <td class="p-3.5 text-xs text-slate-600 leading-normal">${row.desc}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function highlightEntity(entityName) {
+            renderDataDictionary(entityName);
+            showToast(`Filtrando diccionario para la entidad: ${entityName}`, "info");
+        }
+
+        // POPULATE DROPDOWNS
+        function populateProductSelects() {
+            const options = products.map(p => `<option value="${p.id}">${p.name} (Stock: ${p.stock} u)</option>`).join('');
+
+            const saleSel = document.getElementById('saleProductId');
+            const recSel = document.getElementById('receiveProductId');
+            const simSel = document.getElementById('simProductSelect');
+            const catSel = document.getElementById('inventoryCatFilter');
+
+            if (saleSel) saleSel.innerHTML = options;
+            if (recSel) recSel.innerHTML = options;
+            if (simSel) simSel.innerHTML = options;
+
+            if (catSel) {
+                const cats = Array.from(new Set(products.map(p => p.category)));
+                catSel.innerHTML = `<option value="ALL">Todas las Categorías</option>` + cats.map(c => `<option value="${c}">${c}</option>`).join('');
+            }
+        }
+
+        // ACTIONS AND EVENT HANDLERS
+        function handleQuickSale(e) {
+            e.preventDefault();
+            const prodId = document.getElementById('saleProductId').value;
+            const qty = parseInt(document.getElementById('saleQty').value) || 1;
+            const note = document.getElementById('saleNote').value;
+
+            const p = products.find(x => x.id === prodId);
+            if (!p) return;
+
+            if (qty > p.stock) { showToast("Stock insuficiente para realizar la venta", "info"); return; }
+            p.stock -= qty;
+            movements.unshift({
+                id: 'mov_' + Date.now(),
+                productName: p.name,
+                type: 'VENTA',
+                quantity: qty,
+                stockAfter: p.stock,
+                note: note || 'Venta rápida mostrador',
+                timestamp: new Date().toISOString()
+            });
+
+            saveData();
+            renderAllViews();
+            closeQuickSaleModal();
+            showToast(`Venta registrada: -${qty} ${p.name}`, "success");
+        }
+
+        function handleQuickReceive(e) {
+            e.preventDefault();
+            const prodId = document.getElementById('receiveProductId').value;
+            const qty = parseInt(document.getElementById('receiveQty').value) || 1;
+            const note = document.getElementById('receiveNote').value;
+
+            const p = products.find(x => x.id === prodId);
+            if (!p) return;
+
+            p.stock += qty;
+            movements.unshift({
+                id: 'mov_' + Date.now(),
+                productName: p.name,
+                type: 'RECEPCION',
+                quantity: qty,
+                stockAfter: p.stock,
+                note: note || 'Recepción mercancía proveedor',
+                timestamp: new Date().toISOString()
+            });
+
+            saveData();
+            renderAllViews();
+            closeQuickReceiveModal();
+            showToast(`Mercancía recibida: +${qty} ${p.name}`, "success");
+        }
+
+        function quickAutoOrder(prodId) {
+            const p = products.find(x => x.id === prodId);
+            if (!p) return;
+
+            const m = computeProductMetrics(p);
+            p.stock += m.eoq;
+
+            movements.unshift({
+                id: 'mov_' + Date.now(),
+                productName: p.name,
+                type: 'RECEPCION',
+                quantity: m.eoq,
+                stockAfter: p.stock,
+                note: `Pedido automático de lote óptimo EOQ (${m.eoq} u)`,
+                timestamp: new Date().toISOString()
+            });
+
+            saveData();
+            renderAllViews();
+            showToast(`¡Recibido lote óptimo de ${m.eoq} u para ${p.name}!`, "success");
+        }
+
+        function handleSaveProduct(e) {
+            e.preventDefault();
+            const id = document.getElementById('prodId').value;
+            const data = {
+                name: document.getElementById('prodName').value.trim(),
+                category: document.getElementById('prodCategory').value.trim(),
+                stock: parseInt(document.getElementById('prodStock').value) || 0,
+                price: parseFloat(document.getElementById('prodPrice').value) || 1,
+                cost: parseFloat(document.getElementById('prodCost').value) || 0.5,
+                dailySales: parseFloat(document.getElementById('prodDailySales').value) || 5,
+                leadDays: parseInt(document.getElementById('prodLeadDays').value) || 4,
+                freightCost: 10.00,
+                storageCost: 0.30,
+                safetyBuffer: 5
+            };
+
+            if (id) {
+                const idx = products.findIndex(x => x.id === id);
+                if (idx !== -1) products[idx] = { ...products[idx], ...data };
+            } else {
+                products.push({ id: 'prod_' + Date.now(), ...data });
+            }
+
+            saveData();
+            renderAllViews();
+            closeProductModal();
+            showToast("Producto guardado correctamente", "success");
+        }
+
+        function editProduct(id) {
+            const p = products.find(x => x.id === id);
+            if (!p) return;
+
+            document.getElementById('prodId').value = p.id;
+            document.getElementById('prodName').value = p.name;
+            document.getElementById('prodCategory').value = p.category;
+            document.getElementById('prodStock').value = p.stock;
+            document.getElementById('prodPrice').value = p.price;
+            document.getElementById('prodCost').value = p.cost;
+            document.getElementById('prodDailySales').value = p.dailySales;
+            document.getElementById('prodLeadDays').value = p.leadDays;
+
+            document.getElementById('prodModalTitle').innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-200"></i> Editar Producto Papelero`;
+            document.getElementById('productModal').classList.remove('hidden');
+        }
+
+        function deleteProduct(id) {
+            products = products.filter(x => x.id !== id);
+            saveData();
+            renderAllViews();
+            showToast("Producto eliminado del inventario", "info");
+        }
+
+        // TAB NAVIGATION LOGIC
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active', 'border-amber-400', 'text-white'));
+
+            const targetTab = document.getElementById(tabId);
+            const targetNav = document.getElementById(`nav-${tabId}`);
+
+            if (targetTab) targetTab.classList.add('active');
+            if (targetNav) targetNav.classList.add('active', 'border-amber-400', 'text-white');
+
+            if (tabId === 'tab-simulador') renderSawtoothChart();
+            if (tabId === 'tab-mer') renderDataDictionary('ALL');
+        }
+
+        // MODAL TOGGLES
+        function openQuickSaleModal() { populateProductSelects(); document.getElementById('quickSaleModal').classList.remove('hidden'); }
+        function closeQuickSaleModal() { document.getElementById('quickSaleModal').classList.add('hidden'); }
+
+        function openQuickReceiveModal() { populateProductSelects(); document.getElementById('quickReceiveModal').classList.remove('hidden'); }
+        function closeQuickReceiveModal() { document.getElementById('quickReceiveModal').classList.add('hidden'); }
+
+        function openProductModal() {
+            document.getElementById('prodId').value = '';
+            document.getElementById('prodName').value = '';
+            document.getElementById('prodCategory').value = '';
+            document.getElementById('prodStock').value = '15';
+            document.getElementById('prodPrice').value = '5.00';
+            document.getElementById('prodCost').value = '3.00';
+            document.getElementById('prodDailySales').value = '6';
+            document.getElementById('prodLeadDays').value = '4';
+            document.getElementById('prodModalTitle').innerHTML = `<i class="fa-solid fa-box text-amber-200"></i> Registrar Producto Nuevo`;
+            document.getElementById('productModal').classList.remove('hidden');
+        }
+        function closeProductModal() { document.getElementById('productModal').classList.add('hidden'); }
+
+        // TOAST NOTIFICATION HELPERS
+        function showToast(msg, type = "info") {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            const bgClass = type === 'success' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-white';
+            const icon = type === 'success' ? 'fa-circle-check' : 'fa-circle-info';
+
+            toast.className = `flex items-center gap-2 px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto ${bgClass}`;
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${msg}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.remove('translate-y-2', 'opacity-0'), 10);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
